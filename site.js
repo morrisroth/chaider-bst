@@ -469,6 +469,17 @@
     initMobileNav();
     injectMobileRegBtn();
 
+    // "Skip to content": move focus to the main content without adding
+    // #main-content to the address bar
+    document.querySelectorAll('a.skip-link[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const target = document.getElementById(a.getAttribute('href').slice(1));
+      if (!target) return;
+      e.preventDefault();
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus();
+      target.scrollIntoView();
+    }));
+
     // Modal close: button + backdrop + Escape
     const pmClose = document.getElementById('pmClose');
     const postModal = document.getElementById('postModal');
