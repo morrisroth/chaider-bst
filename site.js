@@ -65,7 +65,8 @@
 
     // Hero subtitle
     const lead = document.querySelector('.hero-lead');
-    if (lead && s.hero_subtitle) lead.textContent = s.hero_subtitle;
+    // pre-line: keep the line breaks and blank lines typed in the admin panel
+    if (lead && s.hero_subtitle) { lead.textContent = s.hero_subtitle.trim(); lead.style.whiteSpace = 'pre-line'; }
 
     // Hero background — the promo video, with the hero image as poster/fallback
     const heroMedia = document.querySelector('.hero-media');
@@ -89,7 +90,7 @@
     // About text — homepage "מי אנחנו" section only (about.html has its own copy)
     if (s.about_text && document.querySelector('.hero')) {
       const prosePs = document.querySelectorAll('.prose p');
-      if (prosePs.length) prosePs[0].textContent = s.about_text;
+      if (prosePs.length) { prosePs[0].textContent = s.about_text.trim(); prosePs[0].style.whiteSpace = 'pre-line'; }
     }
 
     // About image — about section on homepage AND about.html page
