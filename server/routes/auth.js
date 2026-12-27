@@ -9,9 +9,7 @@ const { SECRET, passwordVersion } = require('../lib/jwtSecret');
 const issueToken = admin =>
   jwt.sign({ id: admin.id, username: admin.username, pv: passwordVersion(admin) }, SECRET, { expiresIn: '8h' });
 
-// The seeded admin password (see db.js) — flagged until it's changed
-const DEFAULT_PASSWORD = 'admin123';
-const MIN_PASSWORD_LENGTH = 10;
+const { isWeakPassword, MIN_PASSWORD_LENGTH, LEGACY_DEFAULT_PASSWORDS } = require('../lib/adminSeed');
 
 // Slow down password guessing: 10 failed attempts per IP per 15 minutes
 const loginLimiter = rateLimit({
@@ -32,18 +30,18 @@ router.post('/login', loginLimiter, (req, res) => {
   res.json({ token: issueToken(admin), username: admin.username });
 });
 
-// Lets the admin panel warn while the default password is still in use
+// Lets the admin panel warn while a generated or old default password is in use
 router.get('/me', auth, (req, res) => {
   const admin = read('admins.json').find(a => a.id === req.admin.id);
   if (!admin) return res.status(404).json({ error: 'לא נמצא' });
-  res.json({ username: admin.username, weakPassword: bcrypt.compareSync(DEFAULT_PASSWORD, admin.password_hash) });
+  res.json({ username: admin.username, weakPassword: isWeakPassword(admin) });
 });
 
 router.post('/change-password', auth, (req, res) => {
   const { current, newPass } = req.body || {};
   if (typeof newPass !== 'string' || newPass.length < MIN_PASSWORD_LENGTH)
     return res.status(400).json({ error: `הסיסמה החדשה חייבת להכיל לפחות ${MIN_PASSWORD_LENGTH} תווים` });
-  if (newPass === DEFAULT_PASSWORD)
+  if (LEGACY_DEFAULT_PASSWORDS.includes(newPass))
     return res.status(400).json({ error: 'לא ניתן להשתמש בסיסמת ברירת המחדל' });
   const admins = read('admins.json');
   const idx = admins.findIndex(a => a.id === req.admin.id);
@@ -51,6 +49,7 @@ router.post('/change-password', auth, (req, res) => {
   if (typeof current !== 'string' || !bcrypt.compareSync(current, admins[idx].password_hash))
     return res.status(401).json({ error: 'הסיסמה הנוכחית שגויה' });
   admins[idx].password_hash = bcrypt.hashSync(newPass, 10);
+  delete admins[idx].must_change_password;
   write('admins.json', admins);
   // Older tokens (other browsers/devices) stop working; this session gets a fresh one
   res.json({ ok: true, token: issueToken(admins[idx]) });

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const bcrypt = require('bcryptjs');
 const { randomUUID: uuid } = require('crypto');
+const { buildFirstAdmin } = require('./lib/adminSeed');
 
 const DATA = path.join(__dirname, 'data');
 
@@ -29,12 +29,19 @@ function write(file, data) {
   fs.renameSync(tmp, p);
 }
 
-// ── seed default admin ──
+// ── seed the first admin (login from server/.env, see lib/adminSeed.js) ──
 (function seed() {
   let admins = read('admins.json');
   if (!admins.length) {
-    admins.push({ id: uuid(), username: 'admin', email: 'admin@chaider-bst.co.il', password_hash: bcrypt.hashSync('admin123', 10) });
+    const { admin, password, generated } = buildFirstAdmin();
+    admins.push(admin);
     write('admins.json', admins);
+    if (generated) {
+      console.log(`[auth] Created admin "${admin.username}" with a one-time password: ${password}`);
+      console.log('[auth] Log in and change it in the admin panel (Settings → change password).');
+    } else {
+      console.log(`[auth] Created admin "${admin.username}" with the password from ADMIN_PASSWORD in server/.env.`);
+    }
   }
   let settings = read('settings.json');
   if (!settings.site_name) {

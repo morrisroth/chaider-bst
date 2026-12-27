@@ -14,6 +14,8 @@ npm install
 PORT=4000
 JWT_SECRET=<מחרוזת סודית משלכם>
 APP_URL=http://localhost:4000
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=<סיסמה של לפחות 10 תווים>
 ```
 
 `APP_URL` משמש לבניית קישורי החתימה שנשלחים ללקוחות — בפרודקשן יש לשנות לכתובת האתר האמיתית (למשל `https://chaiderbesht.org.il`).
@@ -25,7 +27,16 @@ npm run dev     # nodemon, לפיתוח
 npm start       # הפעלה רגילה
 ```
 
-משתמש מנהל ברירת מחדל נוצר אוטומטית באתחול ראשון: `admin` / `admin123` (יש להחליף סיסמה דרך "החלפת סיסמה" בפאנל הניהול).
+באתחול הראשון (כשאין עדיין אף מנהל) נוצר משתמש מנהל לפי `ADMIN_USERNAME` / `ADMIN_PASSWORD` שב-`server/.env` (אפשר גם `ADMIN_EMAIL`). אין סיסמה קבועה בקוד: אם `ADMIN_PASSWORD` חסר או קצר מ-10 תווים, נוצרת סיסמה אקראית שמודפסת פעם אחת ביומן השרת, ופאנל הניהול מבקש להחליף אותה בכניסה הראשונה.
+
+שכחתם סיסמה? בשרת:
+
+```bash
+node server/scripts/set-admin-password.js          # המנהל admin
+node server/scripts/set-admin-password.js <שם>     # מנהל אחר
+```
+
+הסקריפט מבקש סיסמה חדשה בלי להציג אותה (Enter ריק = סיסמה אקראית), ומנתק את שאר החיבורים של אותו מנהל.
 
 ## בדיקות
 
