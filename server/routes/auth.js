@@ -47,7 +47,8 @@ router.post('/change-password', auth, (req, res) => {
   const idx = admins.findIndex(a => a.id === req.admin.id);
   if (idx === -1) return res.status(404).json({ error: 'לא נמצא' });
   if (typeof current !== 'string' || !bcrypt.compareSync(current, admins[idx].password_hash))
-    return res.status(401).json({ error: 'הסיסמה הנוכחית שגויה' });
+    // 400, not 401: the panel treats 401 as "session expired" and logs out
+    return res.status(400).json({ error: 'הסיסמה הנוכחית שגויה' });
   admins[idx].password_hash = bcrypt.hashSync(newPass, 10);
   delete admins[idx].must_change_password;
   write('admins.json', admins);
