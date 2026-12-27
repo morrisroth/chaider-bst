@@ -39,8 +39,8 @@
     <div class="err" id="err"></div>
     <form id="loginForm">
       <div class="form-group">
-        <label>שם משתמש</label>
-        <input type="text" id="username" required placeholder="admin" autocomplete="username" />
+        <label for="username">דוא"ל</label>
+        <input type="email" id="username" required placeholder="name@example.com" autocomplete="username" dir="ltr" />
       </div>
       <div class="form-group">
         <label>סיסמה</label>
@@ -71,7 +71,7 @@
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: document.getElementById('username').value, password: document.getElementById('password').value })
+        body: JSON.stringify({ email: document.getElementById('username').value, password: document.getElementById('password').value })
       });
       const data = await res.json();
       if (!res.ok) { err.textContent = data.error; err.style.display = 'block'; return; }
@@ -89,8 +89,7 @@
     document.getElementById('err').style.display = 'none';
     document.getElementById('forgotOk').style.display = 'none';
     if (on) {
-      const typed = document.getElementById('username').value.trim();
-      document.getElementById('forgotUser').value = typed.includes('@') ? typed : '';
+      document.getElementById('forgotUser').value = document.getElementById('username').value.trim();
       document.getElementById('forgotUser').focus();
     }
   }
@@ -105,7 +104,7 @@
       const res = await fetch('/api/auth/forgot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: document.getElementById('forgotUser').value })
+        body: JSON.stringify({ email: document.getElementById('forgotUser').value })
       });
       const data = await res.json();
       if (!res.ok) { err.textContent = data.error; err.style.display = 'block'; return; }

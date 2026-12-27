@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+// The school mailbox comes from server/.env; set it before loading the mailer
+process.env.SMTP_FROM = 'chaiderbs@netzach.org.il';
 const { buildSignedDocumentMail } = require('../lib/mailer');
 
 const TINY_PDF = Buffer.from('%PDF-1.4 fake');

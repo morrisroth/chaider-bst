@@ -1,6 +1,8 @@
 // Builds the first admin account, created on a fresh install with no admins.
 // Nothing here is hard-coded: the login comes from server/.env
-// (ADMIN_USERNAME, ADMIN_EMAIL, ADMIN_PASSWORD). Without ADMIN_PASSWORD a
+// (ADMIN_EMAIL — the sign-in address, falling back to the school mailbox
+// SMTP_FROM / SMTP_USER — plus ADMIN_PASSWORD and an optional display
+// name ADMIN_USERNAME). Without ADMIN_PASSWORD a
 // random password is generated, printed once to the server log, and the
 // admin is asked to change it on first login.
 const crypto = require('crypto');
@@ -18,7 +20,8 @@ function randomPassword() {
 
 function buildFirstAdmin(env = process.env, generate = randomPassword) {
   const username = (env.ADMIN_USERNAME || 'admin').trim();
-  const email = (env.ADMIN_EMAIL || '').trim();
+  const email = (env.ADMIN_EMAIL || env.SMTP_FROM || env.SMTP_USER || '').trim().toLowerCase();
+  if (!email) console.warn('[auth] No ADMIN_EMAIL (or SMTP_FROM) in server/.env — the first admin has no sign-in email; set one with server/scripts/set-admin-password.js --email.');
   let password = env.ADMIN_PASSWORD || '';
   let generated = false;
   if (password && (password.length < MIN_PASSWORD_LENGTH || LEGACY_DEFAULT_PASSWORDS.includes(password))) {

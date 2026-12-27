@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+process.env.SMTP_FROM = 'chaiderbs@netzach.org.il';
 const { resetRecipient, issueResetToken, findByResetToken, clearResetToken, RESET_TTL_MS } = require('../lib/passwordReset');
 const { buildPasswordResetMail } = require('../lib/mailer');
 

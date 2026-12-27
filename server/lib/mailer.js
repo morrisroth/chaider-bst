@@ -1,6 +1,7 @@
 const nodemailer = require('nodemailer');
 
-const FROM_ADDRESS = process.env.SMTP_FROM || 'Chaiderbs@netzach.org.il';
+// The school mailbox, from server/.env only — not written into the code
+const FROM_ADDRESS = process.env.SMTP_FROM || process.env.SMTP_USER || '';
 const FROM_NAME = 'חיידר בעל שם טוב';
 const APP_URL = process.env.APP_URL || 'http://localhost:4000';
 
@@ -92,7 +93,7 @@ function wrapHtml(inner) {
       <p style="font-size:15px; margin-top:24px;">
         בברכה,<br />
         <strong>הנהלת תלמוד תורה בעל שם טוב</strong><br />
-        <span style="font-size:13px; color:#5b6b70;">073-3458288 · Chaiderbs@netzach.org.il</span>
+        <span style="font-size:13px; color:#5b6b70;">073-3458288${FROM_ADDRESS ? ` · ${FROM_ADDRESS}` : ''}</span>
       </p>
     </div>
   `;

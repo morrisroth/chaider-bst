@@ -14,13 +14,20 @@ describe('buildFirstAdmin', () => {
     expect(admin.must_change_password).toBeUndefined();
   });
 
+  it('signs in with ADMIN_EMAIL, else the school mailbox from SMTP_FROM', () => {
+    expect(buildFirstAdmin({ ADMIN_EMAIL: 'Boss@X.org', SMTP_FROM: 'school@x.org' }, () => 'generated-pass-123').admin.email).toBe('boss@x.org');
+    expect(buildFirstAdmin({ SMTP_FROM: 'school@x.org' }, () => 'generated-pass-123').admin.email).toBe('school@x.org');
+  });
+
   it('generates a password and flags it when none is configured', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { admin, password, generated } = buildFirstAdmin({}, () => 'generated-pass-123');
     expect(admin.username).toBe('admin');
     expect(generated).toBe(true);
     expect(password).toBe('generated-pass-123');
     expect(bcrypt.compareSync('generated-pass-123', admin.password_hash)).toBe(true);
     expect(admin.must_change_password).toBe(true);
+    warn.mockRestore();
   });
 
   it('never seeds the old published default or a short password', () => {

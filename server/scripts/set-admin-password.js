@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // Set (or reset) an admin's password from the server, e.g. when it's forgotten:
 //
-//   node server/scripts/set-admin-password.js            # admin "admin"
-//   node server/scripts/set-admin-password.js someuser   # another admin
+//   node server/scripts/set-admin-password.js                 # the only admin
+//   node server/scripts/set-admin-password.js me@example.com  # admin by email
+//
+// Change the sign-in email instead (the password stays as it is):
+//   node server/scripts/set-admin-password.js --email new@example.com [current-email]
 //
 // Asks for the new password without showing it. It can also be piped in:
 //   echo 'new-password' | node server/scripts/set-admin-password.js
@@ -47,14 +50,39 @@ function askHidden(question) {
   });
 }
 
-(async () => {
-  const username = process.argv[2] || 'admin';
-  const admins = read('admins.json');
-  const idx = admins.findIndex(a => a.username === username || a.email === username);
-  if (idx === -1) {
-    console.error(`No admin "${username}". Admins: ${admins.map(a => a.username).join(', ') || '(none)'}`);
+const EMAIL_RE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
+const norm = e => String(e || '').trim().toLowerCase();
+
+function pickAdmin(admins, who) {
+  if (!who) {
+    if (admins.length === 1) return 0;
+    console.error(`There are ${admins.length} admins — name one by email: ${admins.map(a => a.email || a.username).join(', ') || '(none)'}`);
     process.exit(1);
   }
+  const idx = admins.findIndex(a => norm(a.email) === norm(who) || a.username === who);
+  if (idx === -1) {
+    console.error(`No admin "${who}". Admins: ${admins.map(a => a.email || a.username).join(', ') || '(none)'}`);
+    process.exit(1);
+  }
+  return idx;
+}
+
+(async () => {
+  const args = process.argv.slice(2);
+  const admins = read('admins.json');
+
+  if (args[0] === '--email') {
+    const newEmail = norm(args[1]);
+    if (!EMAIL_RE.test(newEmail)) { console.error('Usage: --email new@example.com [current-email]'); process.exit(1); }
+    const idx = pickAdmin(admins, args[2]);
+    if (admins.some((a, i) => i !== idx && norm(a.email) === newEmail)) { console.error('Another admin already uses that email.'); process.exit(1); }
+    admins[idx].email = newEmail;
+    write('admins.json', admins);
+    console.log(`Sign-in email for "${admins[idx].username}" is now ${newEmail}.`);
+    return;
+  }
+
+  const idx = pickAdmin(admins, args[0]);
 
   let password = await askHidden(`New password for "${admins[idx].username}" (empty = generate one): `);
   let generated = false;

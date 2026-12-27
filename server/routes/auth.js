@@ -6,6 +6,10 @@ const { read, write } = require('../db');
 const auth = require('../middleware/auth');
 const { SECRET, passwordVersion } = require('../lib/jwtSecret');
 
+const normEmail = e => String(e || '').trim().toLowerCase();
+const findByEmail = (admins, email) =>
+  normEmail(email) ? admins.find(a => normEmail(a.email) === normEmail(email)) : undefined;
+
 const issueToken = admin =>
   jwt.sign({ id: admin.id, username: admin.username, pv: passwordVersion(admin) }, SECRET, { expiresIn: '8h' });
 
@@ -24,11 +28,11 @@ const loginLimiter = rateLimit({
 });
 
 router.post('/login', loginLimiter, (req, res) => {
-  const { username, password } = req.body || {};
-  const admins = read('admins.json');
-  const admin = admins.find(a => a.username === username || a.email === username);
+  const { email, password } = req.body || {};
+  // Admins sign in with their email address only (stored in admins.json)
+  const admin = findByEmail(read('admins.json'), email);
   if (!admin || typeof password !== 'string' || !bcrypt.compareSync(password, admin.password_hash))
-    return res.status(401).json({ error: 'שם משתמש או סיסמה שגויים' });
+    return res.status(401).json({ error: 'דוא"ל או סיסמה שגויים' });
   res.json({ token: issueToken(admin), username: admin.username });
 });
 
@@ -70,14 +74,14 @@ const forgotLimiter = rateLimit({
 });
 
 // Same answer whether or not the account exists, so the form can't be used
-// to find out admin usernames or emails.
+// to find out admin emails.
 const FORGOT_REPLY = { ok: true, message: 'אם החשבון קיים, נשלח אליו קישור לאיפוס הסיסמה. בדקו את תיבת הדוא"ל (וגם את תיקיית הספאם).' };
 
 router.post('/forgot', forgotLimiter, (req, res) => {
-  const who = String((req.body || {}).username || '').trim().slice(0, 200);
-  if (!who) return res.status(400).json({ error: 'נא להזין שם משתמש או דוא"ל' });
+  const email = String((req.body || {}).email || '').trim().slice(0, 200);
+  if (!email) return res.status(400).json({ error: 'נא להזין כתובת דוא"ל' });
   const admins = read('admins.json');
-  const idx = admins.findIndex(a => a.username === who || (a.email && a.email.toLowerCase() === who.toLowerCase()));
+  const idx = admins.indexOf(findByEmail(admins, email));
   if (idx === -1) return res.json(FORGOT_REPLY);
   const to = resetRecipient(admins[idx], FROM_ADDRESS);
   if (!to) {

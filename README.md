@@ -14,8 +14,9 @@ npm install
 PORT=4000
 JWT_SECRET=<מחרוזת סודית משלכם>
 APP_URL=http://localhost:4000
-ADMIN_USERNAME=admin
+ADMIN_EMAIL=<כתובת הדוא"ל לכניסה>
 ADMIN_PASSWORD=<סיסמה של לפחות 10 תווים>
+SMTP_FROM=<תיבת הדוא"ל שממנה האתר שולח>
 ```
 
 `APP_URL` משמש לבניית קישורי החתימה שנשלחים ללקוחות — בפרודקשן יש לשנות לכתובת האתר האמיתית (למשל `https://chaiderbesht.org.il`).
@@ -27,16 +28,14 @@ npm run dev     # nodemon, לפיתוח
 npm start       # הפעלה רגילה
 ```
 
-באתחול הראשון (כשאין עדיין אף מנהל) נוצר משתמש מנהל לפי `ADMIN_USERNAME` / `ADMIN_PASSWORD` שב-`server/.env` (אפשר גם `ADMIN_EMAIL`). אין סיסמה קבועה בקוד: אם `ADMIN_PASSWORD` חסר או קצר מ-10 תווים, נוצרת סיסמה אקראית שמודפסת פעם אחת ביומן השרת, ופאנל הניהול מבקש להחליף אותה בכניסה הראשונה.
+הכניסה לפאנל הניהול היא בכתובת דוא"ל וסיסמה בלבד. באתחול הראשון (כשאין עדיין אף מנהל) נוצר מנהל לפי `ADMIN_EMAIL` (ואם חסר — `SMTP_FROM`) ו-`ADMIN_PASSWORD` שב-`server/.env`. אין דוא"ל או סיסמה קבועים בקוד: אם `ADMIN_PASSWORD` חסר או קצר מ-10 תווים, נוצרת סיסמה אקראית שמודפסת פעם אחת ביומן השרת, ופאנל הניהול מבקש להחליף אותה בכניסה הראשונה. אחרי האתחול הראשון הפרטים נשמרים ב-`server/data/admins.json` (הסיסמה כ-hash בלבד).
 
-שכחתם סיסמה? בשרת:
+שכחתם סיסמה? "שכחתי סיסמה" בדף הכניסה שולח קישור איפוס לדוא"ל של החשבון. או בשרת:
 
 ```bash
-node server/scripts/set-admin-password.js          # המנהל admin
-node server/scripts/set-admin-password.js <שם>     # מנהל אחר
+node server/scripts/set-admin-password.js                       # סיסמה חדשה (Enter ריק = אקראית)
+node server/scripts/set-admin-password.js --email new@example.com   # החלפת דוא"ל הכניסה
 ```
-
-הסקריפט מבקש סיסמה חדשה בלי להציג אותה (Enter ריק = סיסמה אקראית), ומנתק את שאר החיבורים של אותו מנהל.
 
 ## בדיקות
 
