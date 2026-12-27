@@ -141,21 +141,22 @@
     const grid = document.getElementById('newsGrid');
     if (!grid) return;
     const posts = window.__BST_POSTS__ || await get('/posts');
-    if (!posts || !posts.length) return;
     // Background refresh
-    if (window.__BST_POSTS__) get('/posts').then(fresh => { if (fresh?.length) renderFeatured(grid, fresh); });
-
-    renderFeatured(grid, posts);
+    if (window.__BST_POSTS__) get('/posts').then(fresh => { if (fresh) renderFeatured(grid, fresh); });
+    renderFeatured(grid, posts || []);
   }
 
   function renderFeatured(grid, posts) {
+    // No posts yet: keep the whole "מהנעשה והנשמע" section hidden
+    const section = document.getElementById('newsSection');
+    if (section) section.hidden = !posts.length;
+    if (!posts.length) { grid.innerHTML = ''; return; }
     const featured = posts.filter(p => p.featured).slice(0, 3);
     const toShow = featured.length ? featured : posts.slice(0, 3);
 
     grid.innerHTML = toShow.map(p => `
       <article class="post">
         <div class="post-img${p.image ? '' : ''}" style="${safeUrl(p.image) ? `background-image:url('${safeUrl(p.image)}');background-size:cover;background-position:center;min-height:180px` : ''}">
-          ${!p.image ? `<span class="glabel">// ${esc(p.category)}</span>` : ''}
         </div>
         <div class="post-body">
           <div class="post-meta"><span class="post-tag">${esc(p.category)}</span><span>${fmtDate(p.date)}</span></div>
@@ -192,7 +193,6 @@
       grid.innerHTML = list.map(p => `
         <article class="post" style="cursor:pointer" tabindex="0" role="button" aria-label="קרא את הכתבה: ${esc(p.title)}" data-post-id="${esc(p.id)}">
           <div class="post-img" style="${safeUrl(p.image) ? `background-image:url('${safeUrl(p.image)}');background-size:cover;background-position:center;min-height:180px` : ''}">
-            ${!p.image ? `<span class="glabel">// ${esc(p.category)}</span>` : ''}
           </div>
           <div class="post-body">
             <div class="post-meta"><span class="post-tag">${esc(p.category)}</span><span>${fmtDate(p.date)}</span></div>
