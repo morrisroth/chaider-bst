@@ -23,6 +23,9 @@
     color: var(--ink); direction: rtl; transition: .2s; }
   .form-group input:focus { outline: none; border-color: var(--aqua); box-shadow: 0 0 0 3px rgba(111,177,191,.18); background: #fff; }
   .err { font-size: 13px; color: #dc2626; margin-bottom: 12px; display: none; }
+  .ok { font-size: 14px; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: none; line-height: 1.6; }
+  .link-btn { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--teal); cursor: pointer; text-decoration: underline; }
+  .below { text-align: center; margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -44,6 +47,17 @@
         <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password" />
       </div>
       <button type="submit" class="btn btn-grad" style="width:100%;justify-content:center;margin-top:8px">כניסה</button>
+      <div class="below"><button type="button" class="link-btn" id="showForgot">שכחתי סיסמה</button></div>
+    </form>
+    <form id="forgotForm" style="display:none">
+      <div class="ok" id="forgotOk" role="status"></div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.6">הזינו את שם המשתמש או את כתובת הדוא"ל של החשבון, ונשלח קישור לבחירת סיסמה חדשה.</p>
+      <div class="form-group">
+        <label for="forgotUser">שם משתמש או דוא"ל</label>
+        <input type="text" id="forgotUser" required autocomplete="username" />
+      </div>
+      <button type="submit" class="btn btn-grad" id="forgotBtn" style="width:100%;justify-content:center;margin-top:8px">שליחת קישור לאיפוס</button>
+      <div class="below"><button type="button" class="link-btn" id="backToLogin">חזרה לכניסה</button></div>
     </form>
   </div>
 </div>
@@ -65,6 +79,38 @@
       localStorage.setItem('bst_user', data.username);
       location.href = '/admin/dashboard';
     } catch { err.textContent = 'שגיאת חיבור'; err.style.display = 'block'; }
+  });
+
+  // ── Forgot password ──
+  const loginForm = document.getElementById('loginForm'), forgotForm = document.getElementById('forgotForm');
+  function showForgot(on) {
+    loginForm.style.display = on ? 'none' : '';
+    forgotForm.style.display = on ? '' : 'none';
+    document.getElementById('err').style.display = 'none';
+    document.getElementById('forgotOk').style.display = 'none';
+    if (on) {
+      document.getElementById('forgotUser').value = document.getElementById('username').value;
+      document.getElementById('forgotUser').focus();
+    }
+  }
+  document.getElementById('showForgot').addEventListener('click', () => showForgot(true));
+  document.getElementById('backToLogin').addEventListener('click', () => showForgot(false));
+  forgotForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = document.getElementById('err'), ok = document.getElementById('forgotOk'), btn = document.getElementById('forgotBtn');
+    err.style.display = 'none'; ok.style.display = 'none';
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/auth/forgot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: document.getElementById('forgotUser').value })
+      });
+      const data = await res.json();
+      if (!res.ok) { err.textContent = data.error; err.style.display = 'block'; return; }
+      ok.textContent = data.message; ok.style.display = 'block';
+    } catch { err.textContent = 'שגיאת חיבור'; err.style.display = 'block'; }
+    finally { btn.disabled = false; }
   });
 </script>
 </body>

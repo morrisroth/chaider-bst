@@ -140,6 +140,28 @@ function buildContactConfirmationMail({ to, name }) {
   return { from: `"${FROM_NAME}" <${FROM_ADDRESS}>`, to, subject, html, text };
 }
 
+// "Forgot password" link for an admin. The link is the only secret in it.
+function buildPasswordResetMail({ to, username, resetUrl }) {
+  const subject = 'איפוס סיסמה לפאנל הניהול — תלמוד תורה בעל שם טוב';
+  const html = wrapHtml(`
+      <p style="font-size:16px;">שלום,</p>
+      <p style="font-size:15px;">התקבלה בקשה לאיפוס הסיסמה של חשבון הניהול <strong>${escHtml(username)}</strong> באתר.</p>
+      <p style="text-align:center; margin:24px 0;">
+        <a href="${escHtml(resetUrl)}" style="display:inline-block; background:#1b6273; color:#fff; text-decoration:none; font-weight:bold; padding:12px 28px; border-radius:999px;">לבחירת סיסמה חדשה</a>
+      </p>
+      <p style="font-size:14px; color:#5b6b70;">הקישור תקף ל-30 דקות ולשימוש אחד בלבד.<br />
+      אם לא ביקשתם לאפס את הסיסמה, אפשר להתעלם מהודעה זו — הסיסמה הנוכחית נשארת בתוקף.</p>
+  `);
+  const text = `שלום,\n\nהתקבלה בקשה לאיפוס הסיסמה של חשבון הניהול "${username}" באתר.\n` +
+    `לבחירת סיסמה חדשה:\n${resetUrl}\n\nהקישור תקף ל-30 דקות ולשימוש אחד בלבד.\n` +
+    `אם לא ביקשתם לאפס את הסיסמה, אפשר להתעלם מהודעה זו.\n\nבברכה,\nהנהלת תלמוד תורה בעל שם טוב`;
+  return { from: `"${FROM_NAME}" <${FROM_ADDRESS}>`, to, subject, html, text };
+}
+
+async function sendPasswordResetEmail(params) {
+  await sendWithRetry(buildPasswordResetMail(params));
+}
+
 async function sendRegistrationConfirmationEmail(params) {
   await sendWithRetry(buildRegistrationConfirmationMail(params));
 }
@@ -152,4 +174,6 @@ module.exports = {
   buildSignedDocumentMail, sendSignedDocumentEmail,
   buildRegistrationConfirmationMail, sendRegistrationConfirmationEmail,
   buildContactConfirmationMail, sendContactConfirmationEmail,
+  buildPasswordResetMail, sendPasswordResetEmail,
+  FROM_ADDRESS, APP_URL,
 };
