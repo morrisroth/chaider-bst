@@ -19,8 +19,13 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Strict-Transport-Security', 'max-age=31536000');
-  // Admin pages must never be framed (clickjacking); public pages may be embedded
-  if (req.path.startsWith('/admin')) res.setHeader('X-Frame-Options', 'DENY');
+  // Clickjacking: no other website may show these pages inside a frame.
+  // Admin pages can't be framed at all; the rest only by the site itself.
+  const admin = req.path.startsWith('/admin');
+  res.setHeader('X-Frame-Options', admin ? 'DENY' : 'SAMEORIGIN');
+  // Only directives that can't break the pages' own inline scripts/styles
+  res.setHeader('Content-Security-Policy',
+    `frame-ancestors ${admin ? "'none'" : "'self'"}; base-uri 'self'; object-src 'none'`);
   next();
 });
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
