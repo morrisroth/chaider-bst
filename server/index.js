@@ -90,6 +90,14 @@ function socialTags(html, pagePath) {
     `<meta property="og:image" content="${SITE_URL}/assets/og-image.png">`,
     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
     '<meta name="twitter:card" content="summary_large_image">',
+    // Tells Google the site's name (shown above the result instead of the domain)
+    ...(pagePath === '/' ? [`<script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'חיידר בעל שם טוב',
+      alternateName: ['תלמוד תורה בעל שם טוב', 'חיידר בעל שם טוב בית שמש'],
+      url: `${SITE_URL}/`,
+    }).replace(/</g, '\\u003c')}</script>`] : []),
   ].join('\n');
 }
 
