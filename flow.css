@@ -276,6 +276,7 @@ button,input,select,textarea{font-family:inherit}
 .site-footer{position:relative;background:linear-gradient(160deg,#0e3a46,#072730);color:rgba(255,255,255,.62);padding:64px 0 28px;margin-top:90px;z-index:2}
 .footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:46px;margin-bottom:42px}
 .site-footer .logo-name{color:#fff}
+.site-footer .netzach-mark{height:44px;margin-left:-4px}
 .site-footer .fp{font-size:14.5px;font-weight:300;max-width:300px;margin-top:15px}
 .site-footer h5{color:#fff;font-size:13px;letter-spacing:1px;margin-bottom:15px;font-family:var(--serif);font-weight:700}
 .site-footer li{margin-bottom:9px}
