@@ -61,6 +61,25 @@
         <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div><div class="stat-num" id="s-msgs">—</div><div class="stat-label">הודעות שלא נקראו</div></div></div>
       </div>
 
+      <!-- Visitors -->
+      <div class="data-card visits-card">
+        <div class="data-card-head">
+          <h2>מבקרים באתר</h2>
+          <span class="visits-note" id="visitsSince">אנשים אמיתיים בלבד · ללא רובוטים</span>
+        </div>
+        <div class="visits-nums">
+          <div><div class="stat-num" id="v-today">—</div><div class="stat-label">היום</div></div>
+          <div><div class="stat-num" id="v-week">—</div><div class="stat-label">7 ימים אחרונים</div></div>
+          <div><div class="stat-num" id="v-month">—</div><div class="stat-label">30 ימים אחרונים</div></div>
+          <div><div class="stat-num" id="v-total">—</div><div class="stat-label">מאז תחילת הספירה</div></div>
+        </div>
+        <div class="visits-chart" id="visitsChart" role="img" aria-label="מבקרים בכל יום ב-30 הימים האחרונים"></div>
+        <div class="visits-lists">
+          <div><h3>הדפים הנצפים ביותר <small>(30 יום)</small></h3><ul id="visitsPages"></ul></div>
+          <div><h3>מאיפה הגיעו <small>(30 יום)</small></h3><ul id="visitsSources"></ul></div>
+        </div>
+      </div>
+
       <!-- Recent posts -->
       <div class="data-card">
         <div class="data-card-head">
@@ -134,6 +153,35 @@ async function load() {
     </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">אין הרשמות עדיין</td></tr>';
 }
 load();
+
+const PAGE_NAMES = { '/': 'דף הבית', '/about': 'אודות', '/news': 'חדשות', '/gallery': 'גלריה', '/contact': 'צור קשר', '/register': 'הרשמה', '/privacy': 'פרטיות', '/accessibility': 'נגישות' };
+function fmtDay(k) { const [y, m, d] = k.split('-'); return `${+d}/${+m}`; }
+function barList(el, rows, label) {
+  const max = Math.max(1, ...rows.map(r => r.count));
+  el.innerHTML = rows.map(r => `
+    <li><span class="vl-name">${escHtml(label(r.name))}</span>
+      <span class="vl-bar"><i style="width:${Math.round(r.count / max * 100)}%"></i></span>
+      <span class="vl-num">${r.count}</span></li>`).join('') || '<li class="vl-empty">אין נתונים עדיין</li>';
+}
+async function loadVisits() {
+  const s = await api('GET', '/visit/stats');
+  if (!s) return;
+  document.getElementById('v-today').textContent = s.today;
+  document.getElementById('v-week').textContent = s.week;
+  document.getElementById('v-month').textContent = s.month;
+  document.getElementById('v-total').textContent = s.total;
+  if (s.since) document.getElementById('visitsSince').textContent = `אנשים אמיתיים בלבד · נספר מתאריך ${fmtDay(s.since)}/${s.since.slice(0, 4)}`;
+  const max = Math.max(1, ...s.series.map(d => d.visitors));
+  document.getElementById('visitsChart').innerHTML = s.series.map((d, i) => `
+    <div class="vc-col" title="${fmtDay(d.day)}: ${d.visitors} מבקרים, ${d.views} צפיות בדפים">
+      <span class="vc-val">${d.visitors || ''}</span>
+      <span class="vc-bar" style="height:${Math.max(2, Math.round(d.visitors / max * 100))}%"></span>
+      <span class="vc-day">${i % 5 === 4 || i === 29 ? fmtDay(d.day) : ''}</span>
+    </div>`).join('');
+  barList(document.getElementById('visitsPages'), s.pages, n => PAGE_NAMES[n] || n);
+  barList(document.getElementById('visitsSources'), s.sources, n => n);
+}
+loadVisits().catch(() => {});
 </script>
 </body>
 </html>

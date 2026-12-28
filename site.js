@@ -459,8 +459,43 @@
     document.body.appendChild(a);
   }
 
+  // ── Visitor count (anonymous, no cookies) ──
+  // Reported only once a real person is on the page: they scrolled, clicked,
+  // touched or typed, or kept the page in view for 6 seconds. Automated
+  // browsers and the site's own admins (logged in on this browser) are skipped.
+  function trackVisit() {
+    try {
+      if (navigator.webdriver) return;
+      if (/bot|crawl|spider|headless|lighthouse|preview/i.test(navigator.userAgent)) return;
+      if (localStorage.getItem('bst_token')) return;
+    } catch { return; }
+    const events = ['pointerdown', 'keydown', 'scroll', 'touchstart', 'mousemove'];
+    let sent = false, timer = null;
+    function send() {
+      if (sent) return;
+      sent = true;
+      clearTimeout(timer);
+      events.forEach(e => removeEventListener(e, send, true));
+      document.removeEventListener('visibilitychange', onVisibility);
+      fetch(API + '/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p: location.pathname, r: document.referrer || '' }),
+        keepalive: true
+      }).catch(() => {});
+    }
+    function onVisibility() {
+      clearTimeout(timer);
+      if (document.visibilityState === 'visible') timer = setTimeout(send, 6000);
+    }
+    events.forEach(e => addEventListener(e, send, { capture: true, passive: true }));
+    document.addEventListener('visibilitychange', onVisibility);
+    onVisibility();
+  }
+
   // ── Run ──
   document.addEventListener('DOMContentLoaded', () => {
+    trackVisit();
     loadSettings();
     loadFeaturedPosts();
     loadAllPosts();

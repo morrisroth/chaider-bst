@@ -56,6 +56,7 @@ app.use('/api/register', require('./routes/register'));
 app.use('/api/upload',   require('./routes/upload'));
 app.use('/api/documents', require('./routes/documents'));
 app.use('/api/sign',      require('./routes/sign'));
+app.use('/api/visit',     require('./routes/visits'));
 
 // ── Clean URLs ──
 // Old *.html links still work but redirect (301) to the extensionless form,
